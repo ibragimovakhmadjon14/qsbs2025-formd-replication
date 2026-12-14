@@ -13,6 +13,7 @@ The paper asks whether the expansion of the Section 1202 (Qualified Small Busine
 | `qsbs2025_replication.do` | Main Stata do-file. Unzips and loads `data/clean/offerings.dta`, builds the analysis sample and the cell panels, estimates every model, writes Tables 1–8 and A4–A6 to `tables/` and Figures 1–5 and A1–A3 to `figures/`, and ends with a block of checks that prints each estimate next to the value quoted in the manuscript (Section 15). The synthetic control of Figure 3 is implemented in Mata inside the file. |
 | `qsbs2025_text_numbers.do` | Prints, with five decimals, every coefficient, standard error and p-value quoted in the tables and text of the paper. Run it after the main do-file, from the same folder. |
 | `prep.py` | Python script that builds `data/clean/offerings.dta` (and `.xlsx`) from the quarterly SEC Form D Data Sets: original notices, first-sale date, amounts reported in amendments filed within 180 days, the issuer's round number since 2008, the sample restrictions of Table 1 and all 35 variables (documented in the file and in Supplemental Table A3). |
+| `qsbs2025_iref_additions.py` | Python script for the analyses added in the revised (full-length) version of the paper: filing behaviour and symmetric reporting windows, counts by offering size and issuer type with the LLC analogue, the high-exposure offering profile, triple differences with Form D industry-group × period effects, minimum detectable effects, LLC-to-corporation switches and the mix of instruments (Tables 4–7, Figure 4, Supplementary Tables S15–S18 and Figure S6). It reads the same `offerings.dta`, first reproduces five published Stata estimates to three decimals and stops if they differ, and writes `tables/iref_*.csv`, `tables/iref_numbers.json` and two figures. Requires `pandas`, `numpy`, `scipy`, `matplotlib` and `pyfixest` (`pip install pyfixest matplotlib`); about one minute. |
 | `update_quarter.py` | Extends an existing `offerings.dta` with one further quarterly archive without re-reading the full history (new original notices, amendments within 180 days, round numbers continued from the existing file). Used to add the 2026Q3 archive on 20 October 2026. |
 | `data/clean/offerings.zip` | The estimation input `offerings.dta`, compressed (28 MB → 3 MB): 108,850 original Form D notices with a first sale on or after 1 January 2019, 35 variables (SEC archives 2008Q1–2026Q3). The do-file unzips it automatically. |
 | `data/clean/offerings.xlsx` | The same data as an Excel workbook (sheet `offerings`; dates as text `YYYY-MM-DD`) for readers without Stata. The do-file falls back to it if neither the `.zip` nor the `.dta` is present. |
@@ -85,6 +86,26 @@ Columns of `data/state_conformity.csv`: `conform`, `nonconform`, `partial`, `not
 | Checks against the manuscript | 15 | printed at the end of the log |
 
 Supplemental Tables A1–A3 are documentation (industry mapping, state coding, variable definitions) and are not estimated.
+
+## Revised manuscript (full-length version): where each table and figure is produced
+
+| Manuscript | Source |
+|---|---|
+| Table 1 (counts) | `qsbs2025_replication.do`, Section 5: `tables/tab3_counts.*` |
+| Table 2 (placebo distributions, heterogeneity, robustness) | Sections 12, 9, 10 and 13: `tables/tab8_panelA_ri_placebos.csv`, `tab5_*`, `tab6_conformity.*`, `tab8_panelB_robustness.*` |
+| Table 3 (amount per offering) | Section 8: `tables/tab4_panelB.*` and `tab4_panelA.*` (column 4); placebo rows from Section 13 |
+| Tables 4–7 | `qsbs2025_iref_additions.py`, Blocks D–E (Table 4), C (Table 5), A–B (Table 6) and F (Table 7): `tables/iref_numbers.json`, `tables/iref_tab6_mde.csv` |
+| Figure 1 | `figures/fig5_retiming.png` (Section 11) |
+| Figure 2 | `figures/fig2_es_counts_corps.png` (Section 6) |
+| Figure 3 | `figures/fig3_synthetic_control.png` (Section 7) |
+| Figure 4 | `figures/fig4_small_first_offerings.png` (`qsbs2025_iref_additions.py`, Block C; data in `tables/iref_fig4_small_first_es.csv`) |
+| Supplementary Tables S1–S8, S12–S14 | Do-file Tables 1–8 and A4–A6 (same order) |
+| Supplementary Tables S9–S11 | Documentation (industry mapping, state coding, variable definitions) |
+| Supplementary Tables S15–S18 | `qsbs2025_iref_additions.py`, Blocks D, A (`tables/iref_tabS16_filing_lags.csv`), H and G (`tables/iref_tabS18_llc_to_corp_switches.csv`) |
+| Supplementary Figures S1–S5 | `figures/fig1_raw_counts.png`, `fig4_es_amounts_corps.png`, `figA1a_es_counts_ddd.png` and `figA1b_es_amounts_ddd.png`, `figA2_llc_check.png`, `figA3_placebo_distribution.png` |
+| Supplementary Figure S6 | `figures/figS6_reporting_window_es.png` (`qsbs2025_iref_additions.py`, Block B) |
+
+The Python script estimates PPML models as `ppmlhdfe` does (cluster-robust errors with the G/(G-1) adjustment) and OLS models as `reghdfe` does (singletons dropped; G/(G-1) and (N-1)/(N-K) adjustments), so its baseline estimates coincide with the Stata log to three decimals.
 
 ## Main variables
 
